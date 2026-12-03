@@ -1,34 +1,151 @@
-A financial analysis tool for identifying undervalued stocks by calculating variance, covariance, means, skewness, kurtosis, Pearson correlation coefficients, and other key metrics to support informed investment decisions.
-
 # StocksAnalysisTool
 
-Estructura actual del proyecto
-stocks_analysis/
-├── data/
-│   ├── original_files/    # CSVs descargados de Investing.com
-│   ├── sqlite/            # Base de datos SQLite (stocks.db)
-│   └── processed/         # Resultados exportados (futuro)
-├── scripts/
-│   └── ingestion/         # Python: carga CSV → SQLite
-├── src/
-│   └── analysis/          # R: análisis estadístico + gráficos
-├── tests/                 # Tests de Python (pytest)
-├── requirements.txt       # Dependencias Python (pandas)
-└── README.md
----
-Flujo de datos
-CSV (Investing.com)
-        ↓
-scripts/ingestion/load_csv.py (Python)
-        ↓
-SQLite (data/sqlite/stocks.db)
-        ↓
-src/analysis/test_connections.R (R)
-        ↓
-Estadísticas + Gráficos
+Herramienta de análisis cuantitativo financiero. Toma CSV históricos de Investing.com, los normaliza, los guarda en SQLite y calcula métricas como media, mediana, desvío, varianza, covarianza, Beta y curtosis. El objetivo final es una app web donde cualquier usuario sube su CSV y ve el análisis.
 
-### ⚙️ Development Methodology (TDD)
-> This project follows **Test-Driven Development** principles. Unit tests are written before implementing the core financial formulas (such as Beta, Variance, and Kurtosis) to ensure mathematical accuracy and prevent regressions. The test suite is powered by the `testthat` package and can be found in the `/tests` directory.
-🔴 RED (Fallar) ──> 🟢 GREEN (Pasar) ──> 🔵 REFACTOR (Optimizar)
-      │                                             │
-      └─────────────────────────────────────────────┘
+## Estado actual
+
+- Ingestión Python: implementada y mergeada (PR #6).
+- Tests de ingestión: `pytest`, 6 tests pasando.
+- Capa R: pendiente (issues #2, #3, #4 y #9).
+- App Shiny: pendiente (issue #5).
+- Subida de CSV, Docker y CI: pendientes (issues #10, #11 y #12).
+
+## Arquitectura
+
+La regla principal es simple:
+
+```text
+Python escribe SQLite. R lee SQLite. No se llaman entre sí.
+```
+
+Eso permite testear cada lado por separado y mantener una única dependencia compartida: la base de datos.
+
+```text
+CSV de Investing.com
+        ↓
+scripts/ingestion/load_csv.py   (Python + pandas)
+        ↓
+data/sqlite/stocks.db           (SQLite local)
+        ↓
+R/                              (funciones puras: db, returns, metrics, plots)
+        ↓
+app/                            (Shiny)
+```
+
+En modo web, la base compartida no se usa: cada sesión trabaja con una SQLite temporal.
+
+## Estructura
+
+```text
+StocksAnalysisTool/
+├── app/                         # Shiny (global.R, ui.R, server.R)
+├── data/
+│   ├── original_files/          # CSVs originales de Investing.com
+│   ├── processed/               # Exportaciones futuras
+│   └── sqlite/                  # Base local stocks.db (no se commitea)
+├── odd/tasks/                   # Documentos de trabajo por issue
+├── scripts/
+│   └── ingestion/               # Python: CSV → SQLite
+├── src/                         # Código R viejo, se reemplaza por R/
+├── tests/                       # Tests de Python
+├── R/                           # Funciones puras de R (issue #2)
+├── setup.R                      # Instalación de paquetes de R
+├── requirements.txt             # Dependencias Python
+└── README.md
+```
+
+## Requisitos
+
+- Python 3 con `pandas`.
+- R 4.x con `RSQLite`, `DBI`, `shiny`, `ggplot2` y `testthat`.
+
+## Setup
+
+Python:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+R:
+
+```bash
+Rscript setup.R
+```
+
+## Comandos útiles
+
+Tests de Python:
+
+```bash
+python -m pytest tests/ -q
+```
+
+Ingestión de un CSV:
+
+```bash
+python scripts/ingest.py --csv "data/original_files/MercadoLibre Stock Price History.csv" \
+  --db data/sqlite/stocks.db --symbol MELI
+```
+
+El CLI `scripts/ingest.py` se implementa en el issue #8. Mientras tanto, el módulo actual se puede ejecutar con:
+
+```bash
+python scripts/ingestion/load_csv.py
+```
+
+Tests de R (cuando exista el runner del issue #2):
+
+```bash
+Rscript tests/testthat.R
+```
+
+App Shiny:
+
+```bash
+Rscript -e "shiny::runApp('app')"
+```
+
+## Base de datos
+
+La base local canónica es `data/sqlite/stocks.db`. No se commitea porque es un artefacto generado. Las tablas son:
+
+- `stocks(id, symbol, name, created_at)`.
+- `stock_prices(id, stock_id, date, close, open, high, low, volume, change_pct, created_at)`, con unicidad por `(stock_id, date)`.
+
+## Metodología
+
+El proyecto sigue TDD:
+
+```text
+RED   → test que falla
+GREEN → implementación mínima
+BLUE  → refactor sin cambiar comportamiento
+```
+
+Convenciones:
+
+- Un issue = una rama = un PR.
+- Commits en inglés con Conventional Commits.
+- Código e identificadores en inglés.
+- Comentarios de R, issues y PRs en español.
+- Beta, varianza y curtosis se testean con valores calculados a mano y definiciones documentadas.
+
+## Documentación local
+
+`explicacion-proyecto.md` es una guía de estudio mantenida fuera del repo. Se excluye con `.git/info/exclude`, no con `.gitignore`.
+
+## Roadmap
+
+1. #7 Housekeeping.
+2. #8 CLI de ingestión y hardening de tests.
+3. #2 Capa de datos R y retornos.
+4. #3 Estadísticos básicos.
+5. #9 Covarianza, Beta y curtosis con benchmark.
+6. #4 Gráficos con ggplot2.
+7. #5 Shiny local.
+8. #10 Subida de CSV con SQLite temporal.
+9. #11 Docker y deploy.
+10. #12 CI.

@@ -1,0 +1,261 @@
+# AGENTS.md — Project Context for AI Assistants
+
+> Read this file first. It is the memory between sessions.
+
+---
+
+## Project
+
+**StocksAnalysisTool** is a quantitative financial analysis project by a 3rd-year Systems Engineering student.
+
+It ingests historical stock price CSVs from Investing.com, stores them in SQLite, computes financial statistics in R, and displays them in a Shiny dashboard. The final goal is a web app where anyone can upload a CSV and get an analysis.
+
+---
+
+## Current status
+
+| Component | Status |
+|-----------|--------|
+| Python ingestion (`scripts/ingestion/load_csv.py`) | Implemented and merged (PR #6, issue #1 closed) |
+| Python tests (`tests/test_load_csv.py`) | Passing: 6 tests |
+| R data layer and returns | Pending (issue #2) |
+| R basic statistics | Pending (issue #3) |
+| R advanced statistics: covariance, Beta, kurtosis | Pending (issue #9) |
+| R plots | Pending (issue #4) |
+| Shiny local app | Pending (issue #5) |
+| CSV upload with per-session SQLite | Pending (issue #10) |
+| Docker and deploy | Pending (issue #11) |
+| CI | Pending (issue #12) |
+
+Current work unit: **#7 housekeeping** (branch `chore/7-housekeeping`).
+Next suggested issue: **#8 CLI de ingestión y hardening de tests**.
+
+---
+
+## The Golden Rule
+
+```text
+Python writes SQLite. R reads SQLite. They never call each other.
+```
+
+The database is the only shared dependency. Python and R stay independently testable.
+
+---
+
+## Target architecture
+
+```text
+Python CLI (CSV in, SQLite out)
+        ↓
+data/sqlite/stocks.db (local mode)
+        ↓
+R/ pure functions (db.R, returns.R, metrics.R, plots.R)
+        ↓
+Shiny app (app/)
+```
+
+For web uploads, each session uses a temporary SQLite database. The shared local database is only for local mode.
+
+No extra frameworks, layers, or dependencies without a justifying issue.
+
+---
+
+## Current structure
+
+```text
+StocksAnalysisTool/
+├── app/                         # Shiny: global.R, ui.R, server.R (mostly empty)
+├── data/
+│   ├── original_files/          # Raw Investing.com CSVs (tracked)
+│   ├── processed/               # Future exports
+│   └── sqlite/                  # Local stocks.db (ignored, not committed)
+├── odd/tasks/                   # ODD work documents per issue
+├── scripts/
+│   └── ingestion/               # Python CSV → SQLite
+├── src/analysis/                # Old R stub (to remove in #2)
+├── tests/                       # Python tests
+├── R/                           # R pure functions (to create in #2)
+├── setup.R                      # R package installer
+├── requirements.txt             # Python dependencies
+├── README.md
+└── AGENTS.md
+```
+
+Known stale files to remove in issue #2:
+
+- `src/analysis/test_connections.R`
+- `scripts/calculations.R`
+- `scripts/db_managment.R`
+
+---
+
+## Data flow
+
+```text
+CSV (Investing.com)
+        ↓
+scripts/ingestion/load_csv.py   (pandas: prices, volume K/M, percentages, dates)
+        ↓
+data/sqlite/stocks.db           (stocks + stock_prices, unique stock_id + date)
+        ↓
+R/db.R                          (read symbols and prices)
+        ↓
+R/returns.R                     (simple returns by default)
+        ↓
+R/metrics.R                     (mean, median, variance, sd, CV, covariance, Beta, kurtosis)
+        ↓
+R/plots.R                       (ggplot2)
+        ↓
+app/                            (Shiny)
+```
+
+---
+
+## Workflow conventions
+
+1. Issues first. Before code, create or update the issue with context, acceptance criteria, and expected tests. Show the issue list and wait for approval before implementing.
+2. One issue = one branch (`feat/<n>-slug`, `fix/<n>-slug`, `chore/<n>-slug`) = one PR. Never commit to `main`.
+3. TDD: failing test first (red commit), minimal implementation (green commit), then refactor. If a behavior has no runnable test, state the exception and run proportional checks.
+4. Open the PR with `gh pr create`. The body includes `Closes #<n>`, what changed, why, how to test, and decisions. Explain it in chat too.
+5. The human reviews and merges. The agent never merges.
+6. Conventional Commits in English: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
+7. Update `AGENTS.md` and the local `explicacion-proyecto.md` at the end of each session/PR.
+
+---
+
+## Language and comments
+
+- Reply to the user in Spanish.
+- Code and identifiers in English.
+- Issues, PRs, `explicacion-proyecto.md`, and R comments in Spanish.
+- Every code file starts with a short comment explaining what it does.
+- R files need extensive Spanish comments: what each block does, which R function or package is used and why, language concepts (vectors, data frames, NA, etc.), and the financial formula behind the code.
+- Generated technical artifacts default to English unless the user asks otherwise.
+- Do not add AI attribution or `Co-Authored-By` to commits.
+
+---
+
+## Documentation
+
+- `README.md`: human-facing project docs.
+- `AGENTS.md`: agent-facing context and session memory.
+- `explicacion-proyecto.md`: local-only study guide. It lives in the repo root but is excluded through `.git/info/exclude`, never `.gitignore`. Verify it is not tracked.
+- `odd/tasks/<feature>.md`: ODD work document per issue, mirrored to Engram under `odd/<feature>/tasks`.
+
+---
+
+## Commands
+
+Python tests:
+
+```bash
+python -m pytest tests/ -q
+```
+
+Python ingestion (current module):
+
+```bash
+python scripts/ingestion/load_csv.py
+```
+
+Python ingestion CLI (issue #8):
+
+```bash
+python scripts/ingest.py --csv "data/original_files/MercadoLibre Stock Price History.csv" \
+  --db data/sqlite/stocks.db --symbol MELI
+```
+
+R package setup:
+
+```bash
+Rscript setup.R
+```
+
+R tests (after issue #2):
+
+```bash
+Rscript tests/testthat.R
+```
+
+Shiny app:
+
+```bash
+Rscript -e "shiny::runApp('app')"
+```
+
+---
+
+## Database
+
+Canonical local database: `data/sqlite/stocks.db`. It is generated, ignored, and never committed.
+
+Tables:
+
+- `stocks(id, symbol, name, created_at)`.
+- `stock_prices(id, stock_id, date, close, open, high, low, volume, change_pct, created_at)` with `UNIQUE(stock_id, date)`.
+
+`data/processed/stocks.db` was a text file, not a database, and was removed in #7.
+
+---
+
+## Financial definitions
+
+Document these in code, tests, and issues:
+
+- Returns: simple returns by default: `R_t = P_t / P_{t-1} - 1`.
+- Variance and standard deviation: sample estimators (`n - 1`).
+- Covariance: sample estimator (`n - 1`).
+- Beta: `cov(stock, benchmark) / var(benchmark)`.
+- Kurtosis: excess kurtosis (Fisher, normal = 0). Use the sample estimator equivalent to Excel `KURT` and document the formula.
+- Benchmark: another symbol in `stocks` / `stock_prices`; align series by date.
+- Sharpe ratio: future, not in the current roadmap.
+
+Tests for Beta, variance, and kurtosis must use hand-calculated values and state the definition used.
+
+---
+
+## Architecture decisions
+
+- Single local SQLite database at `data/sqlite/stocks.db`; no committed DB.
+- Web mode uses a per-session temporary SQLite database.
+- R functions are pure and live in `R/`; they replace `src/analysis/`.
+- R tests use `testthat` in `tests/testthat/` with a `tests/testthat.R` runner.
+- Shiny is the only UI. No separate API or frontend.
+- Python remains a CLI invoked by Shiny with `system2()`.
+- Benchmark is a symbol, not a new table.
+- Deploy target: Docker with R + Python on Render or Fly.io.
+- CI runs `pytest` and `testthat`; no deploy in CI.
+- Avoid unnecessary dependencies. `tidyquant` was removed because nothing used it.
+
+---
+
+## Issue roadmap
+
+1. #7 Housekeeping: gitignore, docs, artifacts.
+2. #8 Ingestion CLI and test hardening.
+3. #2 R data layer and returns.
+4. #3 Basic return statistics.
+5. #9 Covariance, Beta, and kurtosis with benchmark.
+6. #4 Plots with ggplot2.
+7. #5 Local Shiny MVP.
+8. #10 CSV upload with per-session SQLite.
+9. #11 Docker and deploy.
+10. #12 CI.
+
+---
+
+## Known blockers
+
+- The active `gh` account (`ivanmalaniuk`) lacks the `workflow` scope. Before pushing `.github/workflows/`, run `gh auth refresh -s workflow` or switch to `ivann-02`.
+- R packages `shiny`, `ggplot2`, and `testthat` were missing in the local environment. `Rscript setup.R` installs the needed ones.
+
+---
+
+## Session close checklist
+
+- [ ] `python -m pytest tests/ -q` passes.
+- [ ] R tests pass if the R layer exists.
+- [ ] `AGENTS.md` reflects current status, issues, next issue, commands, and decisions.
+- [ ] `explicacion-proyecto.md` is updated and still untracked.
+- [ ] No generated artifacts are tracked.
+- [ ] PR is open with `Closes #<n>` and a clear body.

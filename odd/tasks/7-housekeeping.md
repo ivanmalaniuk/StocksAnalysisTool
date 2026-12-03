@@ -23,7 +23,7 @@ Clean repository hygiene, document the current state, and make local setup repro
 - [x] Create `explicacion-proyecto.md` and exclude it locally.
 - [x] Update `setup.R` and `tests/README.md`.
 - [x] Verify `pytest`, tracked files, and ignored paths.
-- [ ] Commit the work unit and open the PR.
+- [x] Commit the work unit and open the PR.
 
 ## Acceptance criteria
 

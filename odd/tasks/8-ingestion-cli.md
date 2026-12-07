@@ -20,7 +20,7 @@ Expose CSV ingestion as a robust CLI for Shiny/system2, and harden parsing/inser
 - [x] Add failing tests for CLI/errors/idempotency (RED).
 - [x] Implement refactor + CLI + idempotency/errors (GREEN).
 - [x] Update docs/requirements-dev and verify.
-- [ ] Commit and open PR.
+- [x] Commit and open PR.
 
 ## Acceptance criteria
 

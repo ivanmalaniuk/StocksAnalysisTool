@@ -290,3 +290,12 @@ beta <- function(stock_returns, benchmark_returns, na_rm = FALSE) {
 
   covariance_returns(stock_returns, benchmark_returns, na_rm = FALSE) / var_benchmark
 }
+
+# Alias con nombres del contrato del issue #9.
+covariance <- function(x, y, na_rm = FALSE) {
+  covariance_returns(x, y, na_rm = na_rm)
+}
+
+pearson <- function(x, y, na_rm = FALSE) {
+  pearson_correlation(x, y, na_rm = na_rm)
+}

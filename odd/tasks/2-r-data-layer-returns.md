@@ -19,7 +19,7 @@ Add a pure R data-access/returns layer over SQLite with `testthat` coverage, rep
 - [x] Implement `R/db.R` and `R/returns.R` (GREEN).
 - [x] Remove stale R scripts/stub and refactor minimally.
 - [x] Run R tests + pytest; record evidence.
-- [ ] Update docs/AGENTS and commit/open PR.
+- [x] Update docs/AGENTS and commit/open PR.
 
 ## Acceptance criteria
 

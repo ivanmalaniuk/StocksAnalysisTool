@@ -18,16 +18,17 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 |-----------|--------|
 | Python ingestion (`scripts/ingestion/load_csv.py`) | Implemented and merged (PR #6, issue #1 closed) |
 | Python tests (`tests/test_load_csv.py`) | Passing: 6 tests |
-| R data layer and returns | Pending (issue #2) |
+| R data layer and returns (`R/db.R`, `R/returns.R`) | Implemented in PR (issue #2) |
+| R tests (`tests/testthat/`) | Passing locally: 22 PASS (`Rscript tests/testthat.R`) |
 | R basic statistics | Pending (issue #3) |
-| R advanced statistics: covariance, Beta, kurtosis | Pending (issue #9) |
+| R advanced statistics: covariance, Beta, Pearson, kurtosis | Pending (issue #9) |
 | R plots | Pending (issue #4) |
 | Shiny local app | Pending (issue #5) |
 | CSV upload with per-session SQLite | Pending (issue #10) |
 | Docker and deploy | Pending (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#7 housekeeping** (branch `chore/7-housekeeping`).
+Current work unit: **#2 R data layer and returns** (branch `feat/2-r-data-layer-returns`).
 Next suggested issue: **#8 CLI de ingestión y hardening de tests**.
 
 ---

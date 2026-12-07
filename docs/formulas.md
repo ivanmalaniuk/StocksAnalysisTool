@@ -104,6 +104,26 @@ Se usa el ancho de banda por defecto de `density()`. En datos continuos la moda 
 - curtosis = `((81+16+1+0+1296)/5) / (sqrt(10)^4) = 278.8/100 = 2.788`
 - exceso = `-0.212` (platicúrtica)
 
+## Métricas de dos series (issue #9)
+
+Para dos series alineadas por fecha `X` (activo) e `Y` (benchmark), con `N` pares válidos:
+
+- Covarianza muestral:
+
+`Cov(X,Y) = Σ (X_i - μx)(Y_i - μy) / (N-1)`
+
+- Beta:
+
+`Beta = Cov(R_activo, R_mercado) / Var(R_mercado)`
+
+- Correlación de Pearson:
+
+`r = Cov(X,Y) / (σx * σy)`
+
+`σx` y `σy` usan desvío muestral (`N-1`), misma convención que la covarianza/varianza.
+
+Alineación: inner join por fecha (intersección). No se rellenan fechas faltantes con 0. NA por pares se omiten solo con `na_rm = TRUE`.
+
 ## Casos no definidos / validación
 
 - `NA`: error por defecto; se puede omitir solo con `na_rm = TRUE` explícito.

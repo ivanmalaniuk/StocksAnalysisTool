@@ -22,15 +22,15 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | R data layer and returns (`R/db.R`, `R/returns.R`) | Merged (PR #14, issue #2) |
 | R tests (`tests/testthat/`) | Passing locally: 22 PASS (`Rscript tests/testthat.R`) |
 | R basic statistics (`R/metrics.R`, tests, `docs/formulas.md`) | In PR (issue #3) |
-| R advanced statistics: covariance, Beta, Pearson | Pending (issue #9) |
+| R advanced statistics: covariance, Beta, Pearson | In PR (issue #9) |
 | R plots | Pending (issue #4) |
 | Shiny local app | Pending (issue #5) |
 | CSV upload with per-session SQLite | Pending (issue #10) |
 | Docker and deploy | Pending (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#3 Estadísticos básicos de retornos en R** (branch `feat/3-return-metrics`).
-Next suggested issue: **#9 Covarianza, Beta y correlación de Pearson con benchmark**.
+Current work unit: **#9 Covarianza, Beta y correlación de Pearson con benchmark** (branch `feat/9-covariance-beta-pearson`).
+Next suggested issue: **#4 Gráficos de precio y retornos con ggplot2**.
 
 ---
 
@@ -150,6 +150,7 @@ app/                            (Shiny)
 
 - Metrics formulas and conventions are documented in `docs/formulas.md`.
 - Issue #3 return metrics output contract (Spanish keys): `media, moda, varianza, desviacion_estandar, asimetria, curtosis, exceso_curtosis, tipo_curtosis` plus `metrics_labels()` table (`nombre`, `etiqueta`).
+- Issue #9 pair metrics (sample, N-1): `covariance_returns(x,y)`, `pearson_correlation(x,y)`, `beta(stock_returns, benchmark_returns)`. `aligned_returns(con, stock_symbol, benchmark_symbol)` returns date-aligned closes (inner join, no fill).
 
 ## Commands
 

@@ -191,3 +191,102 @@ return_metrics <- function(x, na_rm = FALSE) {
     tipo_curtosis = kurtosis_type(exceso)
   )
 }
+
+# ---------------------------------------------------------------------------
+# Métricas de DOS series (issue #9): covarianza, beta y correlación de Pearson.
+# Convención: muestral (denominador N-1), consistente con var()/sd()/cov() de R.
+# N = cantidad de pares válidos alineados.
+# ---------------------------------------------------------------------------
+
+validar_pares <- function(x, y, na_rm = FALSE, min_n = 2) {
+  # Valida dos vectores numéricos del mismo largo para métricas de pares.
+  # na_rm = FALSE: cualquier NA en x o y produce error (política explícita).
+  # na_rm = TRUE: elimina pares donde x o y sea NA (na.omit por pares).
+  if (!is.numeric(x) || !is.numeric(y)) {
+    stop("`x` e `y` deben ser vectores numéricos.")
+  }
+  if (length(x) != length(y)) {
+    stop("`x` e `y` deben tener la misma longitud.")
+  }
+
+  if (isTRUE(na_rm)) {
+    # Máscara lógica: TRUE solo donde ambos valores están presentes.
+    pares_validos <- !is.na(x) & !is.na(y)
+    x <- x[pares_validos]
+    y <- y[pares_validos]
+  }
+
+  if (any(is.na(x)) || any(is.na(y))) {
+    stop("`x` o `y` contienen NA. Use na_rm = TRUE para omitir pares incompletos.")
+  }
+
+  if (length(x) < min_n) {
+    return(list(x = numeric(0), y = numeric(0), insuficiente = TRUE))
+  }
+
+  list(x = x, y = y, insuficiente = FALSE)
+}
+
+covariance_returns <- function(x, y, na_rm = FALSE) {
+  # Covarianza MUESTRAL:
+  #   Cov(X,Y) = sum((X-μx) * (Y-μy)) / (N-1)
+  # Usa N-1 por la misma razón que la varianza muestral (corrección de Bessel).
+  # cov() de R usa N-1 por defecto; la fórmula queda visible aquí.
+  pares <- validar_pares(x, y, na_rm = na_rm, min_n = 2)
+  if (isTRUE(pares$insuficiente)) {
+    warning("Covarianza no definida: se requieren al menos 2 pares.")
+    return(NA_real_)
+  }
+  x <- pares$x
+  y <- pares$y
+
+  n <- length(x)
+  mu_x <- mean(x)
+  mu_y <- mean(y)
+  sum((x - mu_x) * (y - mu_y)) / (n - 1)
+}
+
+pearson_correlation <- function(x, y, na_rm = FALSE) {
+  # Correlación de Pearson:
+  #   r = Cov(X,Y) / (σx * σy)
+  # donde Cov y σ usan convención muestral (N-1).
+  # El resultado queda en [-1, 1] cuando está definido.
+  pares <- validar_pares(x, y, na_rm = na_rm, min_n = 2)
+  if (isTRUE(pares$insuficiente)) {
+    warning("Correlación de Pearson no definida: se requieren al menos 2 pares.")
+    return(NA_real_)
+  }
+  x <- pares$x
+  y <- pares$y
+
+  sd_x <- sd(x) # sd() de R usa N-1
+  sd_y <- sd(y)
+  if (is.na(sd_x) || is.na(sd_y) || sd_x == 0 || sd_y == 0) {
+    warning("Correlación de Pearson no definida: desvío estándar cero.")
+    return(NA_real_)
+  }
+
+  covariance_returns(x, y, na_rm = FALSE) / (sd_x * sd_y)
+}
+
+beta <- function(stock_returns, benchmark_returns, na_rm = FALSE) {
+  # Beta del activo respecto al benchmark:
+  #   Beta = Cov(R_activo, R_mercado) / Var(R_mercado)
+  # Mide sensibilidad del activo al benchmark.
+  # Usa la MISMA convención muestral (N-1) en numerador y denominador.
+  pares <- validar_pares(stock_returns, benchmark_returns, na_rm = na_rm, min_n = 2)
+  if (isTRUE(pares$insuficiente)) {
+    warning("Beta no definida: se requieren al menos 2 pares.")
+    return(NA_real_)
+  }
+  stock_returns <- pares$x
+  benchmark_returns <- pares$y
+
+  var_benchmark <- var(benchmark_returns) # N-1
+  if (is.na(var_benchmark) || var_benchmark == 0) {
+    warning("Beta no definida: varianza del benchmark igual a cero.")
+    return(NA_real_)
+  }
+
+  covariance_returns(stock_returns, benchmark_returns, na_rm = FALSE) / var_benchmark
+}

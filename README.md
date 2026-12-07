@@ -132,7 +132,7 @@ Convenciones:
 
 ## Fórmulas estadísticas
 
-Las definiciones de métricas de retornos (media, varianza/desvío muestral N-1, asimetría/curtosis por momentos centrales, moda por densidad) están documentadas en [`docs/formulas.md`](docs/formulas.md).
+Las definiciones de métricas de retornos (media, varianza/desvío muestral N-1, asimetría/curtosis por momentos centrales, moda por densidad) y métricas de dos series (covarianza, Beta, Pearson, alineación por fecha) están documentadas en [`docs/formulas.md`](docs/formulas.md).
 
 ## Documentación local
 

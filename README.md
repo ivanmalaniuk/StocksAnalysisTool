@@ -130,6 +130,10 @@ Convenciones:
 - Comentarios de R, issues y PRs en español.
 - Beta, varianza y curtosis se testean con valores calculados a mano y definiciones documentadas.
 
+## Fórmulas estadísticas
+
+Las definiciones de métricas de retornos (media, varianza/desvío muestral N-1, asimetría/curtosis por momentos centrales, moda por densidad) están documentadas en [`docs/formulas.md`](docs/formulas.md).
+
 ## Documentación local
 
 `explicacion-proyecto.md` es una guía de estudio mantenida fuera del repo. Se excluye con `.git/info/exclude`, no con `.gitignore`.

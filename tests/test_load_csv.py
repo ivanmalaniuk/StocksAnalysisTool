@@ -1,70 +1,65 @@
+# Tests de la capa de ingestión Python (CSV -> SQLite).
+# Usan pytest y bases temporales para no tocar datos reales del proyecto.
+
+import sqlite3
+import subprocess
 import sys
 from pathlib import Path
+
 import pandas as pd
-import sqlite3
+import pytest
 
-BASE_DIR = Path(__file__).resolve().parent.parent#separa en la raiz del proy
+from scripts.ingestion.load_csv import (
+    clean_percentage,
+    clean_price,
+    clean_volume,
+    create_tables,
+    get_or_create_stock,
+    insert_prices,
+    load_csv_to_db,
+)
 
-if str(BASE_DIR) not in sys.path:
-     sys.path.append(str(BASE_DIR))
 
-#importamos las tres funciones que queremos probar
-from scripts.ingestion.load_csv import clean_price, clean_volume, clean_percentage
-#importamos también las funciones de base de datos
-from scripts.ingestion.load_csv import create_tables, get_or_create_stock, insert_prices
 def test_clean_price():
-    assert clean_price("100,000.00")==100000.00
+    assert clean_price("100,000.00") == 100000.00
+
 
 def test_clean_volume_with_comma():
-    assert clean_volume("208,040")==208040
+    assert clean_volume("208,040") == 208040
+
+
 def test_clean_volume_with_K():
-    assert clean_volume("24K")==24000
+    assert clean_volume("24K") == 24000
+
+
 def test_clean_volume_with_M():
-    assert clean_volume("8M")==8000000
-
-def test_clean_porcentage():
-    assert clean_percentage("15.8%")==0.158
+    assert clean_volume("8M") == 8000000
 
 
-# def test_load_csv_creates_database():
-#     # Test que verificar que se crea el archivo .db
+def test_clean_percentage():
+    assert clean_percentage("15.8%") == 0.158
 
-# def test_load_csv_creates_tables():
-#     # Verifica que existen las tablas
-# def test_load_csv_inserts_data():
-#     # Verifica que se insertan datos
-
-# 4. TESTS DE INTEGRACIÓN (BASE DE DATOS)
-# ==========================================
 
 def test_database_pipeline():
     """
-    Test that the entire database pipeline works in RAM memory.
+    El pipeline de DB funciona sobre una base en memoria (sin archivos reales).
     """
-    # 1. SETUP: Create a pristine in-memory database (RAM)
     conn = sqlite3.connect(":memory:")
-    
-    # 2. TEST: 'create_tables' (Ensure it creates the schema without failing)
+
     create_tables(conn)
     cursor = conn.cursor()
-    
-    # Verify in SQLite if the tables actually exist in RAM
+
     cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
     tables = [row[0] for row in cursor.fetchall()]
     assert "stocks" in tables
     assert "stock_prices" in tables
 
-    # 3. TEST: 'get_or_create_stock' (Scenario 1: Creating a new stock)
     meli_id = get_or_create_stock(conn, "MELI")
-    assert meli_id == 1  # Since it's the first one, AUTOINCREMENT should assign ID 1
+    assert meli_id == 1
 
-    # 4. TEST: 'get_or_create_stock' (Scenario 2: Fetching a stock that already exists)
-    # It should not duplicate it; it should return the same ID it already had
     repeated_meli_id = get_or_create_stock(conn, "MELI")
-    assert repeated_meli_id == 1 
-    
-    # 5. TEST: 'insert_prices' (Ensure Pandas uploads the data correctly)
-    # Build a tiny mock DataFrame emulating a clean CSV structure
+    assert repeated_meli_id == 1
+
     mock_data = pd.DataFrame([{
         "date": "2026-05-15",
         "price": 1400.0,
@@ -72,18 +67,176 @@ def test_database_pipeline():
         "high": 1410.0,
         "low": 1385.0,
         "volume": 25000.0,
-        "change_pct": 0.015
+        "change_pct": 0.015,
     }])
-    
-    # Attempt insertion by passing the meli_id (1)
+
     insert_prices(conn, meli_id, mock_data)
-    
-    # Verify if data was properly inserted into the RAM table
+
     cursor.execute("SELECT close, stock_id FROM stock_prices")
-    result = cursor.fetchone() # Fetch the saved row
-    
-    assert result[0] == 1400.0  # Verify that the closing price was saved correctly
-    assert result[1] == 1       # Verify that it is correctly linked to MELI (stock_id)
-    
-    # 6. TEARDOWN: Close the connection and the RAM clears automatically
+    result = cursor.fetchone()
+
+    assert result[0] == 1400.0
+    assert result[1] == 1
+
     conn.close()
+
+
+def _write_csv(path, rows):
+    df = pd.DataFrame(rows)
+    df.to_csv(path, index=False)
+    return path
+
+
+def _sample_rows():
+    return [
+        {
+            "Date": "04/17/2026",
+            "Price": "1,855.83",
+            "Open": "1,850.19",
+            "High": "1,875.00",
+            "Low": "1,832.50",
+            "Vol.": "360.96K",
+            "Change %": "1.85%",
+        },
+        {
+            "Date": "04/16/2026",
+            "Price": "1,822.13",
+            "Open": "1,860.74",
+            "High": "1,891.50",
+            "Low": "1,808.60",
+            "Vol.": "412.60K",
+            "Change %": "-2.67%",
+        },
+    ]
+
+
+def test_load_csv_to_db_loads_rows(tmp_path):
+    csv_path = _write_csv(tmp_path / "meli.csv", _sample_rows())
+    db_path = tmp_path / "test.db"
+
+    inserted = load_csv_to_db(csv_path, db_path, "MELI", name="MercadoLibre")
+
+    conn = sqlite3.connect(db_path)
+    count = conn.execute("SELECT COUNT(*) FROM stock_prices").fetchone()[0]
+    symbol = conn.execute("SELECT symbol, name FROM stocks").fetchone()
+    conn.close()
+
+    assert inserted == 2
+    assert count == 2
+    assert symbol == ("MELI", "MercadoLibre")
+
+
+def test_load_csv_to_db_is_idempotent(tmp_path):
+    csv_path = _write_csv(tmp_path / "meli.csv", _sample_rows())
+    db_path = tmp_path / "test.db"
+
+    load_csv_to_db(csv_path, db_path, "MELI")
+    load_csv_to_db(csv_path, db_path, "MELI")
+
+    conn = sqlite3.connect(db_path)
+    count = conn.execute("SELECT COUNT(*) FROM stock_prices").fetchone()[0]
+    conn.close()
+
+    assert count == 2
+
+
+def test_load_csv_to_db_rejects_missing_column(tmp_path):
+    bad_rows = [{"Date": "04/17/2026", "Price": "1,855.83"}]
+    csv_path = _write_csv(tmp_path / "bad.csv", bad_rows)
+    db_path = tmp_path / "test.db"
+
+    with pytest.raises(ValueError, match="columnas|missing|faltan"):
+        load_csv_to_db(csv_path, db_path, "MELI")
+
+    assert not db_path.exists() or sqlite3.connect(db_path).execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='stock_prices'"
+    ).fetchone() is None
+
+
+def test_load_csv_to_db_rejects_empty_csv(tmp_path):
+    csv_path = tmp_path / "empty.csv"
+    csv_path.write_text("Date,Price,Open,High,Low,Vol.,Change %\n", encoding="utf-8")
+    db_path = tmp_path / "test.db"
+
+    with pytest.raises(ValueError, match="vac"):
+        load_csv_to_db(csv_path, db_path, "MELI")
+
+
+def test_load_csv_to_db_rejects_missing_file(tmp_path):
+    db_path = tmp_path / "test.db"
+    with pytest.raises(FileNotFoundError):
+        load_csv_to_db(tmp_path / "nope.csv", db_path, "MELI")
+
+
+def test_cli_loads_csv(tmp_path):
+    csv_path = _write_csv(tmp_path / "meli.csv", _sample_rows())
+    db_path = tmp_path / "test.db"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "scripts/ingest.py",
+            "--csv",
+            str(csv_path),
+            "--db",
+            str(db_path),
+            "--symbol",
+            "MELI",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=Path(__file__).resolve().parent.parent,
+    )
+
+    assert result.returncode == 0, result.stderr + result.stdout
+    conn = sqlite3.connect(db_path)
+    count = conn.execute("SELECT COUNT(*) FROM stock_prices").fetchone()[0]
+    conn.close()
+    assert count == 2
+
+
+def test_cli_missing_symbol_fails(tmp_path):
+    csv_path = _write_csv(tmp_path / "meli.csv", _sample_rows())
+    db_path = tmp_path / "test.db"
+
+    result = subprocess.run(
+        [sys.executable, "scripts/ingest.py", "--csv", str(csv_path), "--db", str(db_path)],
+        capture_output=True,
+        text=True,
+        cwd=Path(__file__).resolve().parent.parent,
+    )
+
+    assert result.returncode == 2
+
+
+def test_cli_invalid_csv_fails_without_partial_db(tmp_path):
+    csv_path = tmp_path / "bad.csv"
+    csv_path.write_text("Date,Price\n2024-01-01,100\n", encoding="utf-8")
+    db_path = tmp_path / "test.db"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "scripts/ingest.py",
+            "--csv",
+            str(csv_path),
+            "--db",
+            str(db_path),
+            "--symbol",
+            "MELI",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=Path(__file__).resolve().parent.parent,
+    )
+
+    assert result.returncode != 0
+    if db_path.exists():
+        conn = sqlite3.connect(db_path)
+        row = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='stock_prices'"
+        ).fetchone()
+        if row:
+            count = conn.execute("SELECT COUNT(*) FROM stock_prices").fetchone()[0]
+            assert count == 0
+        conn.close()

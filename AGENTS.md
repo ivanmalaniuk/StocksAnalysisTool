@@ -21,16 +21,16 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | Python tests (`tests/test_load_csv.py`) | Passing locally: 14 tests |
 | R data layer and returns (`R/db.R`, `R/returns.R`) | Merged (PR #14, issue #2) |
 | R tests (`tests/testthat/`) | Passing locally: 22 PASS (`Rscript tests/testthat.R`) |
-| R basic statistics | Pending (issue #3) |
-| R advanced statistics: covariance, Beta, Pearson, kurtosis | Pending (issue #9) |
+| R basic statistics (`R/metrics.R`, tests, `docs/formulas.md`) | In PR (issue #3) |
+| R advanced statistics: covariance, Beta, Pearson | Pending (issue #9) |
 | R plots | Pending (issue #4) |
 | Shiny local app | Pending (issue #5) |
 | CSV upload with per-session SQLite | Pending (issue #10) |
 | Docker and deploy | Pending (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#8 Ingestion CLI and test hardening** (branch `feat/8-ingestion-cli`).
-Next suggested issue: **#3 Estadísticos básicos de retornos en R**.
+Current work unit: **#3 Estadísticos básicos de retornos en R** (branch `feat/3-return-metrics`).
+Next suggested issue: **#9 Covarianza, Beta y correlación de Pearson con benchmark**.
 
 ---
 
@@ -145,6 +145,11 @@ app/                            (Shiny)
 - `odd/tasks/<feature>.md`: ODD work document per issue, mirrored to Engram under `odd/<feature>/tasks`.
 
 ---
+
+## Formulas / metrics contract
+
+- Metrics formulas and conventions are documented in `docs/formulas.md`.
+- Issue #3 return metrics output contract (Spanish keys): `media, moda, varianza, desviacion_estandar, asimetria, curtosis, exceso_curtosis, tipo_curtosis` plus `metrics_labels()` table (`nombre`, `etiqueta`).
 
 ## Commands
 

@@ -67,6 +67,7 @@ Python:
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 R:
@@ -90,11 +91,7 @@ python scripts/ingest.py --csv "data/original_files/MercadoLibre Stock Price His
   --db data/sqlite/stocks.db --symbol MELI
 ```
 
-El CLI `scripts/ingest.py` se implementa en el issue #8. Mientras tanto, el módulo actual se puede ejecutar con:
-
-```bash
-python scripts/ingestion/load_csv.py
-```
+El comando crea las tablas si no existen y es idempotente: reingestar el mismo CSV no duplica filas (`UNIQUE(stock_id, date)`).
 
 Tests de R (cuando exista el runner del issue #2):
 

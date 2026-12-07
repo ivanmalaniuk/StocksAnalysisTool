@@ -16,9 +16,10 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 
 | Component | Status |
 |-----------|--------|
-| Python ingestion (`scripts/ingestion/load_csv.py`) | Implemented and merged (PR #6, issue #1 closed) |
-| Python tests (`tests/test_load_csv.py`) | Passing: 6 tests |
-| R data layer and returns (`R/db.R`, `R/returns.R`) | Implemented in PR (issue #2) |
+| Python ingestion CLI (`scripts/ingest.py`) | Implemented in branch (issue #8) |
+| Python ingestion module (`scripts/ingestion/load_csv.py`) | Refactored: no side effects, validation, idempotent insert |
+| Python tests (`tests/test_load_csv.py`) | Passing locally: 14 tests |
+| R data layer and returns (`R/db.R`, `R/returns.R`) | Merged (PR #14, issue #2) |
 | R tests (`tests/testthat/`) | Passing locally: 22 PASS (`Rscript tests/testthat.R`) |
 | R basic statistics | Pending (issue #3) |
 | R advanced statistics: covariance, Beta, Pearson, kurtosis | Pending (issue #9) |
@@ -28,8 +29,8 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | Docker and deploy | Pending (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#2 R data layer and returns** (branch `feat/2-r-data-layer-returns`).
-Next suggested issue: **#8 CLI de ingestión y hardening de tests**.
+Current work unit: **#8 Ingestion CLI and test hardening** (branch `feat/8-ingestion-cli`).
+Next suggested issue: **#3 Estadísticos básicos de retornos en R**.
 
 ---
 

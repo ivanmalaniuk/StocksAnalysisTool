@@ -23,13 +23,15 @@ Fuera de alcance: curtosis (ya en #3), Sharpe, regresión, API.
 - NA: omitir por pares cuando se pida; documentar.
 
 ## Checklist
-- [ ] B1: Tests rojos (covarianza/pearson/beta/alineación/errores).
-- [ ] B2: Implementación verde.
-- [ ] B3: Docs/AGENTS/explicacion-proyecto y verificación.
+- [x] B1: Tests rojos (covarianza/pearson/beta/alineación/errores).
+- [x] B2: Implementación verde.
+- [x] B3: Docs/AGENTS/explicacion-proyecto y verificación.
 
 ## Checks
-- `Rscript tests/testthat.R`
-- `python -m pytest tests/ -q`
+- `Rscript tests/testthat.R` (PASS, 110 tests)
+- `python -m pytest tests/ -q` (PASS, 14 tests)
 
 ## Evidencia
-- pendiente
+- B1 (rojo): tests nuevos de pares/alineación; fallaron por funciones inexistentes (`covariance_returns`/`aligned_returns`). Commit `b1c8bb8`.
+- B2 (verde): `R/metrics.R` + `R/db.R` implementados; ajuste de valor esperado de beta al cálculo manual correcto. Commits `3c02d2a`, `8b58b4f`.
+- B3: docs/README/AGENTS/explicacion-proyecto actualizados.

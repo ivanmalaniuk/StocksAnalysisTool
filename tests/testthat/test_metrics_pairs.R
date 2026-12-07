@@ -74,3 +74,10 @@ test_that("vectores de distinto largo o n insuficiente fallan/controlan", {
   expect_warning(expect_true(is.na(covariance_returns(c(1), c(2)))))
   expect_warning(expect_true(is.na(beta(c(1), c(2)))))
 })
+
+test_that("aliases del issue covariance/pearson funcionan", {
+  x <- c(1, 2, 3, 4)
+  y <- c(2, 4, 6, 8)
+  expect_equal(covariance(x, y), covariance_returns(x, y))
+  expect_equal(pearson(x, y), pearson_correlation(x, y))
+})

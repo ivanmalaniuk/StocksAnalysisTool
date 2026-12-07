@@ -38,13 +38,13 @@ Fuera de alcance: covarianza/Beta/Pearson (#9), gráficos (#4), Shiny (#5).
 
 ## Checks aplicables
 - `Rscript tests/testthat.R` (PASS, 80 tests)
-- `python -m pytest tests/ -q` (pendiente confirmación final)
+- `python -m pytest tests/ -q` (PASS, 14 tests)
 
 ## Progreso / evidencia
-- M1 (rojo): `test_metrics.R` agregó casos de vectores manuales, N-1, NA, n corto, σ=0, leptocurtosis, moda unimodal y contrato. Falló inicialmente por falta de `R/metrics.R` y luego por warnings esperados en n corto.
-- M2 (verde): `R/metrics.R` implementado con R base; se ajustaron warnings para asimetría/curtosis con n insuficiente. Suite R pasa (80 PASS).
-- M3: `docs/formulas.md` creado; README/AGENTS actualizados con referencia y contrato.
-- M4: pendiente commit/PR y actualización de explicacion-proyecto.md local.
+- M1 (rojo): `test_metrics.R` con vectores manuales, N-1, NA, n corto, σ=0, leptocurtosis, moda unimodal y contrato. Falló por falta de `R/metrics.R` y luego por warnings esperados. (commit `f0c545b`)
+- M2 (verde): `R/metrics.R` con R base; warnings para n insuficiente/σ=0. (commit `d4b6986`)
+- M3: `docs/formulas.md`; README/AGENTS actualizados. (commit `d4b6986`)
+- M4: AGENTS/explicacion-proyecto.md local actualizados; verificación final OK. (commit `a65a82a`)
 
 ## Siguiente paso
-Commit TDD, verificación final, PR con `Closes #3`.
+Abrir PR con `Closes #3`.

@@ -29,8 +29,8 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | Docker and deploy | Pending (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#8 Ingestion CLI and test hardening** (branch `feat/8-ingestion-cli`).
-Next suggested issue: **#3 Estadísticos básicos de retornos en R**.
+Current work unit: **#3 Estadísticos básicos de retornos en R** (branch `feat/3-return-metrics`).
+Next suggested issue: **#9 Covarianza, Beta y correlación de Pearson con benchmark**.
 
 ---
 

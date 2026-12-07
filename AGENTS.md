@@ -23,14 +23,14 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | R tests (`tests/testthat/`) | Passing locally: 22 PASS (`Rscript tests/testthat.R`) |
 | R basic statistics (`R/metrics.R`, tests, `docs/formulas.md`) | In PR (issue #3) |
 | R advanced statistics: covariance, Beta, Pearson | In PR (issue #9) |
-| R plots | Pending (issue #4) |
+| R plots (`R/plots.R`, tests) | In PR (issue #4) |
 | Shiny local app | Pending (issue #5) |
 | CSV upload with per-session SQLite | Pending (issue #10) |
 | Docker and deploy | Pending (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#9 Covarianza, Beta y correlación de Pearson con benchmark** (branch `feat/9-covariance-beta-pearson`).
-Next suggested issue: **#4 Gráficos de precio y retornos con ggplot2**.
+Current work unit: **#4 Gráficos de precio y retornos con ggplot2** (branch `feat/4-return-plots`).
+Next suggested issue: **#5 App Shiny local MVP**.
 
 ---
 

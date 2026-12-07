@@ -52,3 +52,57 @@ get_prices <- function(con, symbol) {
   # Nos aseguramos de devolver solo las columnas pedidas y en el orden esperado.
   precios[, c("date", "close")]
 }
+
+aligned_returns <- function(con, stock_symbol, benchmark_symbol) {
+  # Alinea dos series por fecha usando INNER JOIN (intersección).
+  # Solo devuelve fechas presentes en AMBOS símbolos.
+  # No se rellena con 0 ni se imputan fechas faltantes.
+  #
+  # Devuelve un data.frame con columnas:
+  # - date: fecha común (Date)
+  # - stock_close / benchmark_close: cierres alineados
+  # - stock_return / benchmark_return: retornos simples calculados sobre esos cierres alineados
+  #
+  # Los retornos se calculan DESPUÉS de alinear por fecha (y ordenar ascendente),
+  # usando la convención del proyecto: R_t = P_t / P_{t-1} - 1.
+  consulta <- "
+    SELECT p_stock.date AS date,
+           p_stock.close AS stock_close,
+           p_bench.close AS benchmark_close
+    FROM stock_prices p_stock
+    INNER JOIN stocks s_stock ON s_stock.id = p_stock.stock_id
+    INNER JOIN stock_prices p_bench ON p_bench.date = p_stock.date
+    INNER JOIN stocks s_bench ON s_bench.id = p_bench.stock_id
+    WHERE s_stock.symbol = ?
+      AND s_bench.symbol = ?
+    ORDER BY p_stock.date ASC
+  "
+
+  aligned <- DBI::dbGetQuery(con, consulta, params = list(stock_symbol, benchmark_symbol))
+
+  if (nrow(aligned) == 0) {
+    return(data.frame(
+      date = as.Date(character()),
+      stock_close = numeric(),
+      benchmark_close = numeric(),
+      stock_return = numeric(),
+      benchmark_return = numeric()
+    ))
+  }
+
+  aligned$date <- as.Date(aligned$date)
+  aligned <- aligned[order(aligned$date), , drop = FALSE]
+
+  # Retornos simples sobre cierres ya alineados. length = nrow(aligned) - 1
+  stock_ret <- if (nrow(aligned) < 2) numeric(0) else aligned$stock_close[-1] / aligned$stock_close[-nrow(aligned)] - 1
+  bench_ret <- if (nrow(aligned) < 2) numeric(0) else aligned$benchmark_close[-1] / aligned$benchmark_close[-nrow(aligned)] - 1
+
+  # La fila 1 no tiene retorno previo; se exponen retornos desde la fila 2.
+  data.frame(
+    date = aligned$date[-1],
+    stock_close = aligned$stock_close[-1],
+    benchmark_close = aligned$benchmark_close[-1],
+    stock_return = stock_ret,
+    benchmark_return = bench_ret
+  )
+}

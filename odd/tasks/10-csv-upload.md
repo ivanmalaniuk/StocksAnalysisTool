@@ -48,7 +48,7 @@ Fuera de alcance: auth, persistencia, DB multiusuario, storage en la nube (#11).
 
 ## Evidencia
 - RED: `Rscript tests/testthat.R` → `[ FAIL 1 | PASS 154 ]` (falta `R/upload_helpers.R`).
-- GREEN: `Rscript tests/testthat.R` → `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 230 ]`.
+- GREEN: `Rscript tests/testthat.R` → `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 231 ]`.
 - `python -m pytest tests/ -q` → 14 passed.
 - Smoke upload válido: DB temporal creada (distinta de la local), MELI con 4 precios → 3 retornos,
   `media=0.0005397`, mensaje de éxito, métricas y plots disponibles.

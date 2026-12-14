@@ -20,7 +20,7 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | Python ingestion module (`scripts/ingestion/load_csv.py`) | Refactored: no side effects, validation, idempotent insert |
 | Python tests (`tests/test_load_csv.py`) | Passing locally: 14 tests |
 | R data layer and returns (`R/db.R`, `R/returns.R`) | Merged (PR #14, issue #2) |
-| R tests (`tests/testthat/`) | Passing locally: 230 PASS (`Rscript tests/testthat.R`) |
+| R tests (`tests/testthat/`) | Passing locally: 231 PASS (`Rscript tests/testthat.R`) |
 | R basic statistics (`R/metrics.R`, tests, `docs/formulas.md`) | Merged (PR #16, issue #3) |
 | R advanced statistics: covariance, Beta, Pearson | Merged (PR #17, issue #9) |
 | R plots (`R/plots.R`, tests) | Merged (PR #18, issue #4) |

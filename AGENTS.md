@@ -20,18 +20,18 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | Python ingestion module (`scripts/ingestion/load_csv.py`) | Refactored: no side effects, validation, idempotent insert |
 | Python tests (`tests/test_load_csv.py`) | Passing locally: 14 tests |
 | R data layer and returns (`R/db.R`, `R/returns.R`) | Merged (PR #14, issue #2) |
-| R tests (`tests/testthat/`) | Passing locally: 154 PASS (`Rscript tests/testthat.R`) |
+| R tests (`tests/testthat/`) | Passing locally: 201 PASS (`Rscript tests/testthat.R`) |
 | R basic statistics (`R/metrics.R`, tests, `docs/formulas.md`) | Merged (PR #16, issue #3) |
 | R advanced statistics: covariance, Beta, Pearson | Merged (PR #17, issue #9) |
 | R plots (`R/plots.R`, tests) | Merged (PR #18, issue #4) |
 | R app helpers (`R/app_helpers.R`, tests) | In PR (issue #5) |
 | Shiny local app | In PR (issue #5) |
-| CSV upload with per-session SQLite | Pending (issue #10) |
+| CSV upload with per-session SQLite | In PR (issue #10) |
 | Docker and deploy | Pending (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#5 App Shiny local MVP** (branch `feat/5-shiny-local-mvp`).
-Next suggested issue: **#10 Subida de CSV con SQLite por sesión**.
+Current work unit: **#10 Subida de CSV con SQLite temporal** (branch `feat/10-csv-upload`, stacked on `feat/5-shiny-local-mvp`).
+Next suggested issue: **#11 Docker y deploy**.
 
 ---
 
@@ -78,7 +78,7 @@ StocksAnalysisTool/
 │   ├── ingest.py                # CLI: CSV → SQLite
 │   └── ingestion/               # Python CSV → SQLite module
 ├── tests/                       # Python tests + testthat/ (R tests)
-├── R/                           # R pure functions (db, returns, metrics, plots, app_helpers)
+├── R/                           # R pure functions (db, returns, metrics, plots, app_helpers, upload_helpers)
 ├── setup.R                      # R package installer
 ├── requirements.txt             # Python dependencies
 ├── requirements-dev.txt         # Python dev dependencies (pytest)
@@ -157,6 +157,13 @@ app/                            (Shiny)
 - `app/server.R` reads through `load_symbols(path)` and `load_prices(symbol, path)` from `R/app_helpers.R`; helpers have no Shiny dependency, so they are unit tested.
 - Benchmark metrics reuse the selected date range (`filter_aligned_returns`).
 - Empty DB, missing schema, or unknown symbol show a UI message instead of crashing.
+
+### CSV upload (issue #10)
+
+- `R/upload_helpers.R` validates the CSV (extension, size ≤ 10 MB, required columns, rows) and runs `scripts/ingest.py` with `system2()` (no shell).
+- Each upload creates a session SQLite via `tempfile()`; `data/sqlite/stocks.db` is never written by the web flow.
+- `session$onSessionEnded` deletes the session database; switching back to local mode deletes it too.
+- `STOCKS_ANALYSIS_PYTHON` overrides the Python interpreter used by the CLI call.
 
 ## Commands
 
@@ -262,8 +269,9 @@ Tests for Beta, variance, and kurtosis must use hand-calculated values and state
 
 - The active `gh` account (`ivanmalaniuk`) lacks the `workflow` scope. Before pushing `.github/workflows/`, run `gh auth refresh -s workflow` or switch to `ivann-02`.
 - R packages `shiny`, `ggplot2`, `testthat`, `DBI` and `RSQLite` must be installed; `Rscript setup.R` installs the declared ones.
-- The Shiny app needs a populated local DB. With an empty DB it shows a message; ingest first:
+- The Shiny app needs a populated local DB or an uploaded CSV. With an empty local DB it shows a message; ingest first:
   `python scripts/ingest.py --csv "data/original_files/MercadoLibre Stock Price History.csv" --db data/sqlite/stocks.db --symbol MELI`.
+- Native review of PRs is blocked while the `review-*` agents' model `opencode/glm-5.3-flash-free` stays unavailable; PR #19's review transaction is frozen (lineage `review-a4c800f0cfc6a87d`).
 
 ---
 

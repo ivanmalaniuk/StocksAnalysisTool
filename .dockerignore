@@ -1,0 +1,16 @@
+# .dockerignore
+# Keeps the build context small and never ships generated data or secrets.
+
+.git
+.github
+data/
+odd/
+docs/
+explicacion-proyecto.md
+__pycache__/
+*.pyc
+.venv/
+*.Rproj
+.Rhistory
+.RData
+*.log

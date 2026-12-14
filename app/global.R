@@ -24,5 +24,9 @@ INGEST_SCRIPT <- file.path(APP_ROOT, "scripts", "ingest.py")
 
 # Ruta canónica de la base local (modo local). En modo web (#10) cada sesión usa
 # una SQLite temporal creada con tempfile().
+# `DB_PATH` permite override por entorno (Docker/Render, issue #11).
 # `normalizePath(mustWork = FALSE)` arma la ruta absoluta aunque el archivo no exista.
-DB_PATH <- normalizePath(file.path("..", "data", "sqlite", "stocks.db"), mustWork = FALSE)
+DB_PATH <- normalizePath(
+  Sys.getenv("DB_PATH", unset = file.path("..", "data", "sqlite", "stocks.db")),
+  mustWork = FALSE
+)

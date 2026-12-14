@@ -1,0 +1,14 @@
+# render.yaml
+# Render blueprint for the Docker-based Shiny app (issue #11).
+# Render injects PORT; the app reads it in the container command.
+# DB_PATH lives in /tmp because Render has an ephemeral filesystem and web
+# uploads use a per-session tempfile() anyway.
+services:
+  - type: web
+    name: stocks-analysis-tool
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DB_PATH
+        value: /tmp/stocks.db

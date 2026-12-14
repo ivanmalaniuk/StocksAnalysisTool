@@ -24,14 +24,16 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | R basic statistics (`R/metrics.R`, tests, `docs/formulas.md`) | Merged (PR #16, issue #3) |
 | R advanced statistics: covariance, Beta, Pearson | Merged (PR #17, issue #9) |
 | R plots (`R/plots.R`, tests) | Merged (PR #18, issue #4) |
-| R app helpers (`R/app_helpers.R`, tests) | In PR (issue #5) |
-| Shiny local app | In PR (issue #5) |
-| CSV upload with per-session SQLite | In PR (issue #10) |
-| Docker and deploy | Pending (issue #11) |
+| R app helpers (`R/app_helpers.R`, tests) | Merged (PR #19, issue #5) |
+| Shiny local app | Merged (PR #19, issue #5) |
+| CSV upload with per-session SQLite | In PR #21 (issue #10; PR #20 merged into the stacked base) |
+| Docker and deploy | In PR (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#10 Subida de CSV con SQLite temporal** (branch `feat/10-csv-upload`, stacked on `feat/5-shiny-local-mvp`).
-Next suggested issue: **#11 Docker y deploy**.
+Current work unit: **#11 Docker y deploy** (branch `feat/11-docker-deploy`, stacked on `feat/10-csv-upload`).
+Next suggested issue: **#12 CI**.
+
+> Merge order: PR #21 (`feat/10-csv-upload` → `main`) first, then retarget the #11 PR to `main`. PR #20 was merged into `feat/5-shiny-local-mvp` after #19 reached `main`, so #10 needs PR #21.
 
 ---
 
@@ -73,6 +75,9 @@ StocksAnalysisTool/
 │   ├── processed/               # Future exports
 │   └── sqlite/                  # Local stocks.db (ignored, not committed)
 ├── docs/formulas.md             # Metric formulas and conventions
+├── Dockerfile                   # R + Python image (issue #11)
+├── .dockerignore                # Build context without data/ or secrets
+├── render.yaml                  # Render blueprint (Docker, free plan)
 ├── odd/tasks/                   # ODD work documents per issue
 ├── scripts/
 │   ├── ingest.py                # CLI: CSV → SQLite
@@ -204,6 +209,15 @@ Shiny app:
 Rscript -e "shiny::runApp('app')"
 ```
 
+Docker (issue #11):
+
+```bash
+docker build -t stocks-analysis .
+docker run -p 3838:3838 stocks-analysis
+curl -fsS http://localhost:3838/
+docker run --rm stocks-analysis Rscript tests/testthat.R
+```
+
 ---
 
 ## Database
@@ -244,7 +258,9 @@ Tests for Beta, variance, and kurtosis must use hand-calculated values and state
 - Shiny is the only UI. No separate API or frontend.
 - Python remains a CLI invoked by Shiny with `system2()`.
 - Benchmark is a symbol, not a new table.
-- Deploy target: Docker with R + Python on Render or Fly.io.
+- Deploy: single Docker image with R + Python; Render (Docker, free plan) is the first target.
+- The image reads `PORT`, `DB_PATH` and `STOCKS_ANALYSIS_PYTHON` from the environment; Render injects `PORT`.
+- `DB_PATH` defaults to `/app/data/sqlite/stocks.db` locally and `/tmp/stocks.db` on Render (ephemeral filesystem).
 - CI runs `pytest` and `testthat`; no deploy in CI.
 - Avoid unnecessary dependencies. `tidyquant` was removed because nothing used it.
 

@@ -63,5 +63,19 @@ Fuera de alcance: auth, persistencia, DB multiusuario, storage en la nube (#11).
   validación/CLI, la limpieza al volver a local y al cerrar sesión, y el aislamiento de la DB local.
 - Smoke HTTP: `shiny::runApp('app')` → HTTP 200, sirve el panel "Upload CSV", sin errores.
 
+## Revisión
+- Lente `review-reliability`: 2 CRITICAL (el server reactivo no tenía tests; el aislamiento
+  dependía de una DB local no commiteada), 4 WARNING y 1 SUGGESTION.
+- CRITICAL 1 y 2 resueltos en `bc9b885` con `tests/testthat/test_server_upload.R`.
+- El transporte de revisión de OpenCode rechaza la captura (`provider_failed`) después de que
+  la lente completa: pendiente reiniciar la app y retomar el lineage.
+
+## Commits
+- 4eee6f5 test: add csv upload and session db tests
+- c2a718a feat: add csv upload with per-session sqlite
+- 5ae6383 docs: record csv upload status and evidence
+- bc9b885 test: cover shiny upload flow and local db isolation
+- cb0118b docs: record upload server test coverage
+
 ## Próximo paso
 PR encadenado sobre #5 (`feat/5-shiny-local-mvp`); luego issue #11 (Docker y deploy).

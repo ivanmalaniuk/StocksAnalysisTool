@@ -7,9 +7,10 @@ Herramienta de análisis cuantitativo financiero. Toma CSV históricos de Invest
 - Ingestión Python: CLI mergeada (PR #15, issue #8).
 - Tests de ingestión: `pytest`, 14 tests pasando.
 - Capa R: mergeada (PR #14, #16, #17 y #18; issues #2, #3, #9 y #4).
-- Tests de R: `testthat`, 154 tests pasando.
+- Tests de R: `testthat`, 231 tests pasando.
 - App Shiny local: en PR (issue #5).
-- Subida de CSV, Docker y CI: pendientes (issues #10, #11 y #12).
+- Subida de CSV con SQLite temporal: en PR (issue #10).
+- Docker, deploy y CI: pendientes (issues #11 y #12).
 
 ## Arquitectura
 
@@ -108,6 +109,16 @@ Rscript -e "shiny::runApp('app')"
 
 La app lee la base local. Si está vacía, muestra un mensaje: primero ingestá un CSV con el comando de arriba.
 Permite elegir símbolo, rango de fechas y un benchmark opcional (si hay más de un símbolo cargado).
+
+### Subida de CSV (modo web)
+
+En "Data source" se elige "Upload CSV": se sube un CSV de Investing.com, se indica el símbolo y se carga.
+La app crea una SQLite temporal por sesión (`tempfile()`), invoca `scripts/ingest.py` con `system2()` y
+borra la base al cerrar la sesión. **El flujo de subida nunca escribe en `data/sqlite/stocks.db`.**
+
+Validaciones: extensión `.csv`, tamaño máximo 10 MB, columnas mínimas
+(`Date, Price, Open, High, Low, Vol., Change %`) y al menos una fila de datos.
+Los errores de Python se muestran en la app; un CSV inválido no rompe la sesión.
 
 ## Base de datos
 

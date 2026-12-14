@@ -14,7 +14,15 @@ source("../R/returns.R")
 source("../R/metrics.R")
 source("../R/plots.R")
 source("../R/app_helpers.R")
+source("../R/upload_helpers.R")
 
-# Ruta canónica de la base local (modo local). En modo web (#10) será temporal.
+# Raíz del repositorio: la app vive en app/, así que el padre es la raíz.
+APP_ROOT <- normalizePath("..", mustWork = FALSE)
+
+# CLI de Python que llena la SQLite (lo invoca server.R con system2()).
+INGEST_SCRIPT <- file.path(APP_ROOT, "scripts", "ingest.py")
+
+# Ruta canónica de la base local (modo local). En modo web (#10) cada sesión usa
+# una SQLite temporal creada con tempfile().
 # `normalizePath(mustWork = FALSE)` arma la ruta absoluta aunque el archivo no exista.
 DB_PATH <- normalizePath(file.path("..", "data", "sqlite", "stocks.db"), mustWork = FALSE)

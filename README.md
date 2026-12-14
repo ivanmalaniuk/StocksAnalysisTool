@@ -4,10 +4,11 @@ Herramienta de análisis cuantitativo financiero. Toma CSV históricos de Invest
 
 ## Estado actual
 
-- Ingestión Python: implementada y mergeada (PR #6).
-- Tests de ingestión: `pytest`, 6 tests pasando.
-- Capa R: pendiente (issues #2, #3, #4 y #9).
-- App Shiny: pendiente (issue #5).
+- Ingestión Python: CLI mergeada (PR #15, issue #8).
+- Tests de ingestión: `pytest`, 14 tests pasando.
+- Capa R: mergeada (PR #14, #16, #17 y #18; issues #2, #3, #9 y #4).
+- Tests de R: `testthat`, 154 tests pasando.
+- App Shiny local: en PR (issue #5).
 - Subida de CSV, Docker y CI: pendientes (issues #10, #11 y #12).
 
 ## Arquitectura
@@ -104,6 +105,9 @@ App Shiny:
 ```bash
 Rscript -e "shiny::runApp('app')"
 ```
+
+La app lee la base local. Si está vacía, muestra un mensaje: primero ingestá un CSV con el comando de arriba.
+Permite elegir símbolo, rango de fechas y un benchmark opcional (si hay más de un símbolo cargado).
 
 ## Base de datos
 

@@ -20,17 +20,18 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | Python ingestion module (`scripts/ingestion/load_csv.py`) | Refactored: no side effects, validation, idempotent insert |
 | Python tests (`tests/test_load_csv.py`) | Passing locally: 14 tests |
 | R data layer and returns (`R/db.R`, `R/returns.R`) | Merged (PR #14, issue #2) |
-| R tests (`tests/testthat/`) | Passing locally: 22 PASS (`Rscript tests/testthat.R`) |
-| R basic statistics (`R/metrics.R`, tests, `docs/formulas.md`) | In PR (issue #3) |
-| R advanced statistics: covariance, Beta, Pearson | In PR (issue #9) |
-| R plots (`R/plots.R`, tests) | In PR (issue #4) |
-| Shiny local app | Pending (issue #5) |
+| R tests (`tests/testthat/`) | Passing locally: 154 PASS (`Rscript tests/testthat.R`) |
+| R basic statistics (`R/metrics.R`, tests, `docs/formulas.md`) | Merged (PR #16, issue #3) |
+| R advanced statistics: covariance, Beta, Pearson | Merged (PR #17, issue #9) |
+| R plots (`R/plots.R`, tests) | Merged (PR #18, issue #4) |
+| R app helpers (`R/app_helpers.R`, tests) | In PR (issue #5) |
+| Shiny local app | In PR (issue #5) |
 | CSV upload with per-session SQLite | Pending (issue #10) |
 | Docker and deploy | Pending (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **#4 Gráficos de precio y retornos con ggplot2** (branch `feat/4-return-plots`).
-Next suggested issue: **#5 App Shiny local MVP**.
+Current work unit: **#5 App Shiny local MVP** (branch `feat/5-shiny-local-mvp`).
+Next suggested issue: **#10 Subida de CSV con SQLite por sesión**.
 
 ---
 
@@ -66,28 +67,24 @@ No extra frameworks, layers, or dependencies without a justifying issue.
 
 ```text
 StocksAnalysisTool/
-├── app/                         # Shiny: global.R, ui.R, server.R (mostly empty)
+├── app/                         # Shiny: global.R (carga), ui.R, server.R
 ├── data/
 │   ├── original_files/          # Raw Investing.com CSVs (tracked)
 │   ├── processed/               # Future exports
 │   └── sqlite/                  # Local stocks.db (ignored, not committed)
+├── docs/formulas.md             # Metric formulas and conventions
 ├── odd/tasks/                   # ODD work documents per issue
 ├── scripts/
-│   └── ingestion/               # Python CSV → SQLite
-├── src/analysis/                # Old R stub (to remove in #2)
-├── tests/                       # Python tests
-├── R/                           # R pure functions (to create in #2)
+│   ├── ingest.py                # CLI: CSV → SQLite
+│   └── ingestion/               # Python CSV → SQLite module
+├── tests/                       # Python tests + testthat/ (R tests)
+├── R/                           # R pure functions (db, returns, metrics, plots, app_helpers)
 ├── setup.R                      # R package installer
 ├── requirements.txt             # Python dependencies
+├── requirements-dev.txt         # Python dev dependencies (pytest)
 ├── README.md
 └── AGENTS.md
 ```
-
-Known stale files to remove in issue #2:
-
-- `src/analysis/test_connections.R`
-- `scripts/calculations.R`
-- `scripts/db_managment.R`
 
 ---
 
@@ -151,6 +148,15 @@ app/                            (Shiny)
 - Metrics formulas and conventions are documented in `docs/formulas.md`.
 - Issue #3 return metrics output contract (Spanish keys): `media, moda, varianza, desviacion_estandar, asimetria, curtosis, exceso_curtosis, tipo_curtosis` plus `metrics_labels()` table (`nombre`, `etiqueta`).
 - Issue #9 pair metrics (sample, N-1): `covariance_returns(x,y)`, `pearson_correlation(x,y)`, `beta(stock_returns, benchmark_returns)`. `aligned_returns(con, stock_symbol, benchmark_symbol)` returns date-aligned closes (inner join, no fill).
+
+---
+
+## Shiny app (issue #5)
+
+- `app/global.R` sources `R/*.R` and defines `DB_PATH` (local mode).
+- `app/server.R` reads through `load_symbols(path)` and `load_prices(symbol, path)` from `R/app_helpers.R`; helpers have no Shiny dependency, so they are unit tested.
+- Benchmark metrics reuse the selected date range (`filter_aligned_returns`).
+- Empty DB, missing schema, or unknown symbol show a UI message instead of crashing.
 
 ## Commands
 
@@ -255,7 +261,9 @@ Tests for Beta, variance, and kurtosis must use hand-calculated values and state
 ## Known blockers
 
 - The active `gh` account (`ivanmalaniuk`) lacks the `workflow` scope. Before pushing `.github/workflows/`, run `gh auth refresh -s workflow` or switch to `ivann-02`.
-- R packages `shiny`, `ggplot2`, and `testthat` were missing in the local environment. `Rscript setup.R` installs the needed ones.
+- R packages `shiny`, `ggplot2`, `testthat`, `DBI` and `RSQLite` must be installed; `Rscript setup.R` installs the declared ones.
+- The Shiny app needs a populated local DB. With an empty DB it shows a message; ingest first:
+  `python scripts/ingest.py --csv "data/original_files/MercadoLibre Stock Price History.csv" --db data/sqlite/stocks.db --symbol MELI`.
 
 ---
 

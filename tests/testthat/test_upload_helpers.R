@@ -127,7 +127,7 @@ test_that("cleanup_session_db borra archivos existentes y tolera NULL", {
 })
 
 test_that("ingest_csv integra el CSV en la DB temporal con el CLI real", {
-  skip_if(Sys.which("python") == "", "python no disponible")
+  skip_if(!nzchar(find_python()), "python no disponible")
   ruta_csv <- crear_csv_valido(n_filas = 3)
   db <- new_session_db()
 
@@ -142,7 +142,7 @@ test_that("ingest_csv integra el CSV en la DB temporal con el CLI real", {
 })
 
 test_that("ingest_csv informa un CSV inválido sin escribir datos", {
-  skip_if(Sys.which("python") == "", "python no disponible")
+  skip_if(!nzchar(find_python()), "python no disponible")
   ruta_csv <- tempfile(fileext = ".csv")
   writeLines(c('"Date","Price"', '"04/01/2026","1.0"'), ruta_csv)
   db <- new_session_db()
@@ -156,7 +156,7 @@ test_that("ingest_csv informa un CSV inválido sin escribir datos", {
 })
 
 test_that("ingest_csv informa errores del CLI y símbolos inválidos", {
-  skip_if(Sys.which("python") == "", "python no disponible")
+  skip_if(!nzchar(find_python()), "python no disponible")
   ruta_csv <- crear_csv_valido()
   db <- new_session_db()
 
@@ -178,9 +178,35 @@ test_that("ingest_csv informa errores del CLI y símbolos inválidos", {
 })
 
 test_that("la ingesta web no toca la DB local compartida", {
-  skip_if(Sys.which("python") == "", "python no disponible")
-  db_local <- file.path("..", "..", "data", "sqlite", "stocks.db")
-  skip_if_not(file.exists(db_local), "DB local no generada")
+  skip_if(!nzchar(find_python()), "python no disponible")
+
+  # Fixture hermético: una "DB local" temporal con el esquema real y un símbolo.
+  # No depende de data/sqlite/stocks.db, que no se commitea, así que el test
+  # corre igual en un checkout limpio y dentro del contenedor.
+  db_local <- tempfile(fileext = ".db")
+  con <- connect_db(db_local)
+  DBI::dbExecute(con, "CREATE TABLE stocks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    symbol TEXT NOT NULL UNIQUE,
+    name TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )")
+  DBI::dbExecute(con, "CREATE TABLE stock_prices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    stock_id INTEGER,
+    date TEXT,
+    close REAL,
+    open REAL,
+    high REAL,
+    low REAL,
+    volume REAL,
+    change_pct REAL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(stock_id, date)
+  )")
+  DBI::dbExecute(con, "INSERT INTO stocks (symbol, name) VALUES (?, ?)",
+                 params = list("LOCAL", "LOCAL"))
+  disconnect_db(con)
 
   antes <- file.info(db_local)[, c("size", "mtime")]
   ruta_csv <- crear_csv_valido(n_filas = 2)
@@ -191,5 +217,7 @@ test_that("la ingesta web no toca la DB local compartida", {
   expect_true(out$ok)
   despues <- file.info(db_local)[, c("size", "mtime")]
   expect_equal(despues, antes)
+  # La temporal tiene el símbolo nuevo; la local conserva el suyo.
   expect_equal(load_symbols(db_temporal), "TESTWEB")
+  expect_equal(load_symbols(db_local), "LOCAL")
 })

@@ -42,12 +42,13 @@ Fuera de alcance: auth, persistencia, DB multiusuario, storage en la nube (#11).
 ## Checks
 - `Rscript tests/testthat.R`
 - `python -m pytest tests/ -q`
-- Smoke `testServer`: upload válido, CSV inválido, sin archivo, símbolo inválido, vuelta a local.
+- `tests/testthat/test_server_upload.R` con `shiny::testServer()`: upload válido, CSV inválido,
+  sin archivo, símbolo inválido, vuelta a local, cierre de sesión y aislamiento de la DB local.
 - Smoke HTTP: `shiny::runApp('app')`.
 
 ## Evidencia
 - RED: `Rscript tests/testthat.R` → `[ FAIL 1 | PASS 154 ]` (falta `R/upload_helpers.R`).
-- GREEN: `Rscript tests/testthat.R` → `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 201 ]`.
+- GREEN: `Rscript tests/testthat.R` → `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 230 ]`.
 - `python -m pytest tests/ -q` → 14 passed.
 - Smoke upload válido: DB temporal creada (distinta de la local), MELI con 4 precios → 3 retornos,
   `media=0.0005397`, mensaje de éxito, métricas y plots disponibles.
@@ -56,7 +57,10 @@ Fuera de alcance: auth, persistencia, DB multiusuario, storage en la nube (#11).
 - Smoke vuelta a modo local: DB temporal borrada del disco y símbolos leídos de la DB local.
 - Integración real con `scripts/ingest.py`: inserta en la DB temporal, no crea datos con CSV inválido,
   devuelve error ante DB imposible y ante un intérprete inexistente.
-- Aislamiento: tamaño y mtime de `data/sqlite/stocks.db` no cambian tras una ingesta web.
+- Aislamiento: `test_server_upload.R` crea una DB local temporal con el esquema real y verifica
+  que tamaño/mtime no cambian tras una subida; no depende de `data/sqlite/stocks.db` (no commiteada).
+- Cobertura del server: 7 tests con `testServer` prueban el handler de subida, los errores de
+  validación/CLI, la limpieza al volver a local y al cerrar sesión, y el aislamiento de la DB local.
 - Smoke HTTP: `shiny::runApp('app')` → HTTP 200, sirve el panel "Upload CSV", sin errores.
 
 ## Próximo paso

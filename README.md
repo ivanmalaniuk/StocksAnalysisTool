@@ -7,7 +7,7 @@ Herramienta de análisis cuantitativo financiero. Toma CSV históricos de Invest
 - Ingestión Python: CLI mergeada (PR #15, issue #8).
 - Tests de ingestión: `pytest`, 14 tests pasando.
 - Capa R: mergeada (PR #14, #16, #17 y #18; issues #2, #3, #9 y #4).
-- Tests de R: `testthat`, 201 tests pasando.
+- Tests de R: `testthat`, 230 tests pasando.
 - App Shiny local: en PR (issue #5).
 - Subida de CSV con SQLite temporal: en PR (issue #10).
 - Docker, deploy y CI: pendientes (issues #11 y #12).

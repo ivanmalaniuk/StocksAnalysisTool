@@ -2,17 +2,33 @@
 # Define la interfaz de usuario (UI) de la app Shiny.
 #
 # La UI solo describe estructura/inputs/outputs; la lógica vive en server.R.
+# Dos fuentes de datos: DB local (modo local) o CSV subido (SQLite temporal).
 
 ui <- fluidPage(
   titlePanel("Stocks Analysis Tool"),
   sidebarLayout(
     sidebarPanel(
-      helpText("Seleccioná un símbolo cargado en la base local (data/sqlite/stocks.db)."),
+      radioButtons("data_mode", "Data source",
+                   choices = c("Local DB" = "local", "Upload CSV" = "upload"),
+                   selected = "local"),
+      conditionalPanel(
+        condition = "input.data_mode == 'upload'",
+        fileInput("csv_upload", "CSV file (Investing.com)", accept = c(".csv", "text/csv")),
+        textInput("upload_symbol", "Symbol", placeholder = "MELI"),
+        actionButton("ingest_upload", "Load CSV", class = "btn-primary"),
+        helpText("The CSV is loaded into a temporary SQLite database for this session only."),
+        tags$hr()
+      ),
+      conditionalPanel(
+        condition = "input.data_mode == 'local'",
+        helpText("Seleccioná un símbolo cargado en la base local (data/sqlite/stocks.db)."),
+        tags$hr()
+      ),
       selectInput("symbol", "Symbol", choices = character(0)),
       dateRangeInput("date_range", "Date range", start = NULL, end = NULL),
       selectInput("benchmark", "Benchmark (optional)", choices = c("None")),
       tags$hr(),
-      helpText("If the database is empty, run the Python ingestion CLI to load a CSV.")
+      helpText("Local mode: populate data/sqlite/stocks.db with the Python ingestion CLI.")
     ),
     mainPanel(
       uiOutput("status_ui"),

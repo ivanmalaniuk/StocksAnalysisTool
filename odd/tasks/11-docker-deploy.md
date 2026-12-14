@@ -70,8 +70,20 @@ la suite completa dentro de la imagen (que incluye la subida real con Python) y 
 
 ## Commits
 - `2965096` chore: add docker image and render blueprint
-- (docs) docs: document docker build and render deploy
+- `0df32ba` docs: document docker build and render deploy
+
+## Incidente de entrega (PR #22)
+El PR #22 se mergeó sobre `feat/10-csv-upload` once segundos **después** de que el PR #21
+mergeara esa rama a `main`. Resultado: los commits de Docker quedaron en una rama ya
+integrada y nunca llegaron a `main`. El issue #11 se cerró igual.
+
+Estado confirmado: `git ls-tree origin/main` no lista `Dockerfile`, `render.yaml` ni
+`.dockerignore`; `git merge-base --is-ancestor 0df32ba origin/main` falla.
+
+Recuperación: PR `feat/11-docker-deploy` → `main`. Diff contra `origin/main`: 7 archivos,
+236 líneas. Verificación repetida antes del PR: `pytest` 14 passed,
+`testthat` `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 231 ]`.
 
 ## Próximo paso
-PR encadenado sobre `feat/10-csv-upload`; al mergear PR #21, retargetear a `main`.
-Después, issue #12 (CI).
+Mergear el PR de recuperación hacia `main`. Después, issue #12 (CI), que también necesita
+el scope `workflow` de `gh`.

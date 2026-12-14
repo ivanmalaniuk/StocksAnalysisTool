@@ -9,8 +9,8 @@ Herramienta de análisis cuantitativo financiero. Toma CSV históricos de Invest
 - Capa R: mergeada (PR #14, #16, #17 y #18; issues #2, #3, #9 y #4).
 - Tests de R: `testthat`, 231 tests pasando.
 - App Shiny local: mergeada (PR #19, issue #5).
-- Subida de CSV con SQLite temporal: en PR #21 (issue #10).
-- Docker y deploy: en PR (issue #11).
+- Subida de CSV con SQLite temporal: mergeada (PRs #20 y #21, issue #10).
+- Docker y deploy: implementado y verificado (PR #22), pero los commits no llegaron a `main`; PR de recuperación pendiente (issue #11).
 - CI: pendiente (issue #12).
 
 ## Arquitectura

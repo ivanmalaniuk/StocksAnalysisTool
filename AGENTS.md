@@ -27,10 +27,10 @@ It ingests historical stock price CSVs from Investing.com, stores them in SQLite
 | R app helpers (`R/app_helpers.R`, tests) | Merged (PR #19, issue #5) |
 | Shiny local app | Merged (PR #19, issue #5) |
 | CSV upload with per-session SQLite | Merged (PRs #20, #21; issue #10) |
-| Docker and deploy | Commits merged into `feat/10-csv-upload` (PR #22), but not in `main`; recovery PR pending (issue #11) |
+| Docker and deploy | Commits merged into `feat/10-csv-upload` (PR #22), but not in `main`; recovery PR #23 open (issue #11) |
 | CI | Pending (issue #12) |
 
-Current work unit: **recovery of #11 into `main`** (branch `feat/11-docker-deploy`).
+Current work unit: **PR #23, recovery of #11 into `main`** (branch `feat/11-docker-deploy`).
 Next suggested issue: **#12 CI**.
 
 > Delivery incident: PR #22 merged into `feat/10-csv-upload` 11 seconds after PR #21 merged that

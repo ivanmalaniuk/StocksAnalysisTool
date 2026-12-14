@@ -85,5 +85,5 @@ Recuperación: PR `feat/11-docker-deploy` → `main`. Diff contra `origin/main`:
 `testthat` `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 231 ]`.
 
 ## Próximo paso
-Mergear el PR de recuperación hacia `main`. Después, issue #12 (CI), que también necesita
+Mergear el PR #23 (`feat/11-docker-deploy` → `main`). Después, issue #12 (CI), que también necesita
 el scope `workflow` de `gh`.

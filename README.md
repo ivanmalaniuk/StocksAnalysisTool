@@ -8,9 +8,10 @@ Herramienta de análisis cuantitativo financiero. Toma CSV históricos de Invest
 - Tests de ingestión: `pytest`, 14 tests pasando.
 - Capa R: mergeada (PR #14, #16, #17 y #18; issues #2, #3, #9 y #4).
 - Tests de R: `testthat`, 231 tests pasando.
-- App Shiny local: en PR (issue #5).
-- Subida de CSV con SQLite temporal: en PR (issue #10).
-- Docker, deploy y CI: pendientes (issues #11 y #12).
+- App Shiny local: mergeada (PR #19, issue #5).
+- Subida de CSV con SQLite temporal: mergeada (PRs #20 y #21, issue #10).
+- Docker y deploy: implementado y verificado (PR #22), pero los commits no llegaron a `main`; PR de recuperación pendiente (issue #11).
+- CI: pendiente (issue #12).
 
 ## Arquitectura
 
@@ -47,10 +48,13 @@ StocksAnalysisTool/
 │   └── sqlite/                  # Base local stocks.db (no se commitea)
 ├── odd/tasks/                   # Documentos de trabajo por issue
 ├── scripts/
+│   ├── ingest.py                # CLI: CSV → SQLite
 │   └── ingestion/               # Python: CSV → SQLite
-├── src/                         # Código R viejo, se reemplaza por R/
-├── tests/                       # Tests de Python
-├── R/                           # Funciones puras de R (issue #2)
+├── tests/                       # Tests de Python y testthat
+├── R/                           # Funciones puras de R
+├── Dockerfile                   # Imagen R + Python (issue #11)
+├── .dockerignore
+├── render.yaml                  # Blueprint de Render
 ├── setup.R                      # Instalación de paquetes de R
 ├── requirements.txt             # Dependencias Python
 └── README.md
@@ -119,6 +123,40 @@ borra la base al cerrar la sesión. **El flujo de subida nunca escribe en `data/
 Validaciones: extensión `.csv`, tamaño máximo 10 MB, columnas mínimas
 (`Date, Price, Open, High, Low, Vol., Change %`) y al menos una fila de datos.
 Los errores de Python se muestran en la app; un CSV inválido no rompe la sesión.
+
+## Docker y deploy
+
+Imagen única con R y Python. Shiny escucha en `0.0.0.0` y lee el puerto de `PORT`.
+
+```bash
+docker build -t stocks-analysis .
+docker run -p 3838:3838 stocks-analysis
+curl -fsS http://localhost:3838/
+```
+
+La suite completa también corre dentro de la imagen (incluye la subida de CSV real con Python):
+
+```bash
+docker run --rm stocks-analysis Rscript tests/testthat.R
+```
+
+Variables de entorno:
+
+- `PORT` (default `3838`): puerto de Shiny.
+- `DB_PATH` (default `/app/data/sqlite/stocks.db`): base local del modo local.
+- `STOCKS_ANALYSIS_PYTHON` (default `/opt/venv/bin/python`): intérprete que usa `system2()`.
+
+### Render
+
+`render.yaml` define un Web Service Docker con plan free y health check en `/`.
+
+1. En Render, crear un Blueprint apuntando al repo (detecta `render.yaml`) o un Web Service con runtime Docker.
+2. Render inyecta `PORT`; no hay que configurarlo.
+3. `DB_PATH=/tmp/stocks.db` porque el filesystem es efímero.
+4. En plan free el servicio duerme por inactividad; el primer request tarda unos segundos.
+5. Verificación: `GET /` responde 200 y la app muestra "Stocks Analysis Tool".
+
+Las subidas siguen usando una SQLite temporal por sesión: el deploy no escribe en la base local.
 
 ## Base de datos
 
